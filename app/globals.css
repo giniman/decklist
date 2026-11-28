@@ -1,0 +1,31 @@
+@import "tailwindcss";
+
+/* 헥스테크 청록 + 금색. 중성색은 청록 쪽으로 살짝 기울였습니다. 영역 6색은 의미색이라 강조색과 분리. */
+:root {
+  --bg: #f2f5f6; --surface: #ffffff; --surface2: #e8eef0; --ink: #13222b; --muted: #5a6c77; --line: #d3dde1;
+  --accent: #0e6f7a; --accent-ink: #ffffff; --gold: #9a7420; --good: #2e7d4f; --warn: #b26a00; --bad: #c0392b;
+  --fury: #d0453b; --calm: #3f9d5b; --mind: #3c82c9; --body: #e0862f; --chaos: #7e57c2; --order: #c9a400; --none: #8a939b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d151a; --surface: #15212a; --surface2: #1c2b36; --ink: #e4ecf0; --muted: #8fa1ad; --line: #263843;
+    --accent: #4fc3cf; --accent-ink: #06252a; --gold: #d8b45c; --good: #5cc98a; --warn: #f0b04a; --bad: #f2776b;
+    --order: #e6c52e; --none: #9aa4ac;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg); --color-surface: var(--surface); --color-surface2: var(--surface2); --color-ink: var(--ink);
+  --color-muted: var(--muted); --color-line: var(--line); --color-accent: var(--accent); --color-accent-ink: var(--accent-ink);
+  --color-gold: var(--gold); --color-good: var(--good); --color-warn: var(--warn); --color-bad: var(--bad);
+  --color-fury: var(--fury); --color-calm: var(--calm); --color-mind: var(--mind); --color-body: var(--body);
+  --color-chaos: var(--chaos); --color-order: var(--order); --color-none: var(--none);
+  --font-sans: var(--font-plex), "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-num: var(--font-chakra), var(--font-plex), "Malgun Gothic", sans-serif;
+}
+
+body { background: var(--bg); color: var(--ink); font-size: 14px; line-height: 1.5; }
+button:not(:disabled), select, summary { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+dialog::backdrop { background: rgb(6 14 18 / 0.6); }
+.font-num { font-variant-numeric: tabular-nums; }

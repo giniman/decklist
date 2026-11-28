@@ -1,0 +1,16 @@
+# Local secrets and environment configuration
+.env
+.env.*
+!.env.example
+
+# Build outputs and IDE files
+node_modules/
+.next*/
+out/
+target/
+build/
+.idea/
+.vscode/
+*.iml
+.DS_Store
+npm-debug.log*

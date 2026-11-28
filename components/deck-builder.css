@@ -1,0 +1,210 @@
+/* 덱 빌더 전용 "헥스테크 무대". 이 안에서는 테마 토큰을 어두운 값으로 덮어써서 Tailwind 의 bg-surface · text-muted 같은 클래스가 그대로 따라온다. */
+.dk-stage {
+  --bg: #060c11; --surface: #0e1921; --surface2: #15242e; --ink: #eaf2f5; --muted: #8aa0ad; --line: #21343f;
+  --accent: #5fd4e0; --accent-ink: #04262b; --gold: #e6c370; --good: #63d596; --warn: #f3b95a; --bad: #ff8678;
+  --fury: #ff5a4d; --calm: #4cd47c; --mind: #4ea2ff; --body: #ff9a3d; --chaos: #a678ff; --order: #f2d34f; --none: #9aa4ac;
+  --glass: rgb(14 25 33 / 0.72);
+  position: relative; isolation: isolate; overflow: clip; margin-top: 16px;   /* hidden 이면 안쪽 sticky(덱 패널)가 죽는다 — clip 은 잘라내기만 하고 스크롤 컨테이너가 되지 않는다 */ padding: 18px; border-radius: 26px; color: var(--ink);
+  border: 1px solid transparent;
+  background:
+    linear-gradient(180deg, #0a151c, #060c11 55%) padding-box,
+    linear-gradient(135deg, rgb(230 195 112 / 0.75), rgb(95 212 224 / 0.15) 35%, rgb(95 212 224 / 0.6) 70%, rgb(230 195 112 / 0.5)) border-box;
+  box-shadow: 0 30px 80px -30px rgb(3 20 28 / 0.75), inset 0 1px 0 rgb(255 255 255 / 0.05);
+}
+/* 빛 번짐 두 개 + 육각 격자 */
+.dk-stage::before, .dk-stage::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.dk-stage::before {
+  background:
+    radial-gradient(900px 420px at 8% -8%, rgb(95 212 224 / 0.22), transparent 60%),
+    radial-gradient(800px 420px at 104% -4%, rgb(230 195 112 / 0.2), transparent 58%),
+    radial-gradient(700px 500px at 60% 120%, rgb(166 120 255 / 0.12), transparent 60%);
+  animation: dk-breathe 9s ease-in-out infinite alternate;
+}
+.dk-stage::after {
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cpath d='M28 1 55 16.5v31L28 63 1 47.5v-31L28 1Zm0 96V63M1 47.5 28 63l27-15.5' fill='none' stroke='%235fd4e0' stroke-width='1'/%3E%3C/svg%3E");
+  mask-image: linear-gradient(180deg, #000 0%, transparent 70%);
+}
+
+/* ── 유리 패널 · 금박 테두리 ── */
+.dk-panel {
+  border: 1px solid transparent; border-radius: 18px;
+  background: linear-gradient(var(--glass), var(--glass)) padding-box, linear-gradient(160deg, rgb(230 195 112 / 0.55), rgb(33 52 63 / 0.9) 30%, rgb(33 52 63 / 0.9) 70%, rgb(95 212 224 / 0.45)) border-box;
+  backdrop-filter: blur(14px) saturate(1.2); box-shadow: 0 18px 50px -24px #000, inset 0 1px 0 rgb(255 255 255 / 0.04);
+}
+.dk-title { font-weight: 800; letter-spacing: 0.02em; background: linear-gradient(92deg, #fff3cf, var(--gold) 45%, #b98a2e); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.dk-kicker { font-size: 11px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+.dk-kicker::before { content: ""; width: 7px; height: 8px; background: var(--gold); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); box-shadow: 0 0 10px var(--gold); }
+
+/* ── 버튼 · 입력 ── */
+.dk-btn { border-radius: 11px; border: 1px solid var(--line); background: linear-gradient(180deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.01)); padding: 7px 13px; font-weight: 650; color: var(--ink); transition: transform 0.15s, border-color 0.2s, box-shadow 0.2s, background 0.2s; }
+.dk-btn:hover:not(:disabled) { border-color: rgb(95 212 224 / 0.6); box-shadow: 0 0 0 3px rgb(95 212 224 / 0.12), 0 8px 20px -10px rgb(95 212 224 / 0.6); transform: translateY(-1px); }
+.dk-btn:active:not(:disabled) { transform: translateY(0) scale(0.98); }
+.dk-btn:disabled { opacity: 0.4; }
+.dk-btn-gold { border-color: rgb(230 195 112 / 0.7); color: #2a1d02; background: linear-gradient(180deg, #ffe7a6, var(--gold) 55%, #b88a30); text-shadow: 0 1px 0 rgb(255 255 255 / 0.35); box-shadow: 0 10px 26px -12px rgb(230 195 112 / 0.9), inset 0 1px 0 rgb(255 255 255 / 0.55); }
+.dk-btn-gold:hover:not(:disabled) { border-color: #fff0c2; box-shadow: 0 0 0 3px rgb(230 195 112 / 0.2), 0 14px 30px -12px rgb(230 195 112 / 1); }
+.dk-btn-danger { color: var(--bad); }
+.dk-btn-danger:hover:not(:disabled) { border-color: var(--bad); box-shadow: 0 0 0 3px rgb(255 134 120 / 0.14); }
+.dk-field { height: 38px; min-width: 0; border-radius: 11px; border: 1px solid var(--line); background: rgb(6 12 17 / 0.7); padding: 0 12px; color: var(--ink); transition: border-color 0.2s, box-shadow 0.2s; }
+.dk-field::placeholder { color: rgb(138 160 173 / 0.7); }
+.dk-field:hover { border-color: rgb(95 212 224 / 0.4); }
+.dk-field:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgb(95 212 224 / 0.18), 0 0 24px -6px rgb(95 212 224 / 0.6); }
+.dk-field option { background: #0e1921; color: var(--ink); }
+.dk-name { font-size: 18px; font-weight: 800; background: transparent; border-color: transparent; padding-left: 6px; }
+.dk-name:hover { border-color: var(--line); background: rgb(6 12 17 / 0.5); }
+
+/* ── 탭 (풀 분류 · 덱 패널) ── */
+.dk-tabs { display: inline-flex; max-width: 100%; overflow-x: auto; scrollbar-width: none; gap: 2px; padding: 4px; border-radius: 13px; background: rgb(6 12 17 / 0.75); border: 1px solid var(--line); }
+.dk-tab { position: relative; border-radius: 9px; padding: 6px 13px; font-size: 13px; font-weight: 650; color: var(--muted); transition: color 0.2s, background 0.25s; white-space: nowrap; }
+.dk-tab:hover { color: var(--ink); }
+.dk-tab[aria-pressed="true"] { color: #2a1d02; background: linear-gradient(180deg, #ffe7a6, var(--gold)); box-shadow: 0 6px 18px -8px rgb(230 195 112 / 0.9), inset 0 1px 0 rgb(255 255 255 / 0.6); }
+.dk-tab b { margin-left: 5px; font-variant-numeric: tabular-nums; font-weight: 700; opacity: 0.75; }
+.dk-chip { border-radius: 999px; border: 1px solid var(--line); padding: 5px 12px; font-size: 12.5px; color: var(--muted); background: rgb(255 255 255 / 0.02); transition: all 0.2s; }
+.dk-chip:hover { color: var(--ink); border-color: rgb(95 212 224 / 0.45); }
+.dk-chip[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); background: rgb(95 212 224 / 0.1); box-shadow: 0 0 18px -6px var(--accent), inset 0 0 12px -6px var(--accent); font-weight: 650; }
+
+/* ── 영역 구슬 ── */
+.dk-orbs { display: inline-flex; gap: 7px; align-items: center; }
+.dk-orb { --c: var(--none); position: relative; width: 30px; height: 30px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--c) 55%, #000); color: #fff; font-size: 11px; font-weight: 800;
+  background: radial-gradient(circle at 32% 28%, #fff8, transparent 38%), radial-gradient(circle at 50% 60%, var(--c), color-mix(in srgb, var(--c) 35%, #000) 78%);
+  opacity: 0.72; filter: saturate(0.85); transition: transform 0.2s, opacity 0.2s, filter 0.2s, box-shadow 0.25s; text-shadow: 0 1px 2px #0009; }
+.dk-orb:hover { opacity: 0.9; transform: translateY(-2px) scale(1.08); filter: none; }
+.dk-orb[aria-pressed="true"] { opacity: 1; filter: none; box-shadow: 0 0 0 2px #060c11, 0 0 0 3.5px var(--c), 0 0 22px 2px color-mix(in srgb, var(--c) 70%, transparent); animation: dk-pulse 2.6s ease-in-out infinite; }
+.dk-orb.is-locked { opacity: 0.16; filter: grayscale(1); }
+.dk-orb-sm { width: 14px; height: 14px; font-size: 0; opacity: 1; filter: none; }
+
+/* ── 카드 타일 ── */
+.dk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 16px 12px; perspective: 1200px; }
+.dk-card { --c: var(--accent); position: relative; min-width: 0; transform-style: preserve-3d; animation: dk-rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(min(var(--i, 0), 36) * 14ms); }
+.dk-card-btn { display: block; width: 100%; text-align: left; }
+.dk-art { position: relative; display: block; aspect-ratio: 5 / 7; border-radius: 10px; overflow: hidden; background: #0b141a;
+  box-shadow: 0 10px 22px -12px #000, 0 0 0 1px rgb(255 255 255 / 0.06); transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.28s, filter 0.28s; transform-origin: 50% 80%; }
+.dk-art img { object-fit: cover; }
+.dk-card:hover .dk-art, .dk-card:focus-within .dk-art { transform: translateY(-8px) rotateX(7deg) scale(1.045); box-shadow: 0 26px 40px -18px color-mix(in srgb, var(--c) 75%, #000), 0 0 0 1.5px color-mix(in srgb, var(--c) 80%, #fff 10%), 0 0 34px -4px color-mix(in srgb, var(--c) 60%, transparent); }
+/* 홀로그램 빛줄기 */
+.dk-art::after { content: ""; position: absolute; inset: -40% -60%; pointer-events: none; opacity: 0; transform: translateX(-60%) rotate(8deg);
+  background: linear-gradient(100deg, transparent 38%, rgb(255 255 255 / 0.05) 44%, rgb(255 255 255 / 0.55) 50%, rgb(190 240 255 / 0.25) 54%, transparent 62%); mix-blend-mode: screen; }
+.dk-card:hover .dk-art::after { opacity: 1; animation: dk-shine 0.9s ease-out; }
+.dk-card.is-in .dk-art { box-shadow: 0 12px 26px -14px #000, 0 0 0 1.5px rgb(230 195 112 / 0.85), 0 0 22px -6px rgb(230 195 112 / 0.7); }
+.dk-card.is-off .dk-art { filter: grayscale(0.9) brightness(0.5); }
+.dk-card.is-max .dk-art { filter: brightness(0.62) saturate(0.7); }
+.dk-card.is-unowned .dk-art img { filter: saturate(0.75); }
+.dk-artwrap { position: relative; display: block; }
+.dk-gem { position: absolute; left: -7px; bottom: -8px; z-index: 2; min-width: 28px; height: 30px; padding: 0 6px; display: grid; place-items: center; font-weight: 900; font-size: 14px; color: #2a1d02;
+  background: linear-gradient(180deg, #fff0bd, var(--gold) 55%, #a97c25); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); filter: drop-shadow(0 4px 8px rgb(0 0 0 / 0.6)); animation: dk-pop 0.3s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.dk-minus { position: absolute; right: 6px; top: 6px; z-index: 3; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; font-weight: 900; line-height: 1; color: #fff;
+  background: rgb(6 12 17 / 0.78); border: 1px solid rgb(255 255 255 / 0.25); backdrop-filter: blur(6px); opacity: 0; transform: scale(0.85); transition: all 0.18s; }
+.dk-card:hover .dk-minus, .dk-minus:focus-visible { opacity: 1; transform: scale(1); }
+.dk-minus:hover { background: var(--bad); border-color: var(--bad); box-shadow: 0 0 16px -2px var(--bad); }
+.dk-ribbon { position: absolute; right: -30px; top: 12px; z-index: 2; transform: rotate(38deg); padding: 2px 34px; font-size: 10px; font-weight: 900; letter-spacing: 0.14em; color: #2a1d02; background: linear-gradient(90deg, #b88a30, #ffe7a6, #b88a30); box-shadow: 0 4px 10px #0008; }
+.dk-cardname { margin-top: 7px; font-size: 12.5px; font-weight: 650; line-height: 1.25; overflow-wrap: anywhere; }
+.dk-cardmeta { display: flex; justify-content: space-between; gap: 6px; margin-top: 2px; font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.dk-cardmeta b { color: var(--accent); font-weight: 700; }
+
+/* ── 전설 배너 ── */
+.dk-hero { position: relative; overflow: hidden; border-radius: 16px; min-height: 148px; padding: 14px; display: grid; grid-template-columns: 86px 1fr; gap: 14px; align-items: end; border: 1px solid rgb(230 195 112 / 0.35); background: #0a131a; }
+.dk-hero-bg { position: absolute; inset: -20%; background-size: cover; background-position: 50% 18%; filter: blur(16px) saturate(1.4) brightness(0.75); transform: scale(1.15); animation: dk-drift 18s ease-in-out infinite alternate; }
+.dk-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(6 12 17 / 0.2), rgb(6 12 17 / 0.92) 78%), linear-gradient(90deg, rgb(6 12 17 / 0.75), transparent 55%); }
+.dk-hero > *:not(.dk-hero-bg) { position: relative; z-index: 1; }
+.dk-hero-card { border-radius: 9px; overflow: hidden; aspect-ratio: 5 / 7; box-shadow: 0 14px 30px -10px #000, 0 0 0 1.5px rgb(230 195 112 / 0.8), 0 0 26px -4px rgb(230 195 112 / 0.6); transition: transform 0.3s; position: relative; display: block; }
+.dk-hero-card:hover { transform: translateY(-3px) scale(1.03) rotate(-1.5deg); }
+.dk-hero-empty { display: grid; place-items: center; min-height: 148px; border-radius: 16px; border: 1.5px dashed rgb(230 195 112 / 0.4); color: var(--muted); text-align: center; padding: 16px; background: repeating-linear-gradient(135deg, rgb(230 195 112 / 0.04) 0 12px, transparent 12px 24px); }
+
+/* ── 진행 고리 ── */
+.dk-rings { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.dk-ring { --p: 0; --c: var(--warn); display: grid; justify-items: center; gap: 4px; padding: 9px 4px 7px; border-radius: 13px; background: rgb(6 12 17 / 0.55); border: 1px solid var(--line); }
+.dk-ring.is-ok { --c: var(--good); } .dk-ring.is-over { --c: var(--bad); }
+.dk-ring i { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 800; font-size: 13px; font-variant-numeric: tabular-nums;
+  background: radial-gradient(closest-side, #0b151c 76%, transparent 78% 100%), conic-gradient(var(--c) calc(var(--p) * 1%), rgb(255 255 255 / 0.08) 0); box-shadow: 0 0 18px -6px var(--c); transition: background 0.5s; }
+.dk-ring span { font-size: 10.5px; letter-spacing: 0.1em; color: var(--muted); }
+
+/* ── 덱 줄: 오른쪽에 카드 그림 조각 ── */
+.dk-sec { display: flex; align-items: baseline; justify-content: space-between; margin: 16px 0 7px; }
+.dk-sec:first-child { margin-top: 0; }
+.dk-sec em { font-style: normal; font-weight: 800; font-variant-numeric: tabular-nums; font-size: 13px; }
+.dk-row { --c: var(--none); position: relative; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 9px; min-height: 36px; margin-bottom: 4px; padding: 0 6px 0 5px; border-radius: 10px; overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 0.06); background: linear-gradient(90deg, color-mix(in srgb, var(--c) 22%, #0c161d), #0c161d 46%); transition: transform 0.16s, border-color 0.2s, box-shadow 0.2s; animation: dk-slide 0.28s ease-out both; }
+.dk-row:hover { transform: translateX(3px); border-color: color-mix(in srgb, var(--c) 70%, transparent); box-shadow: 0 8px 22px -14px var(--c); }
+.dk-row-art { position: absolute; inset: 0 0 0 38%; background-size: 118%; background-position: 50% 24%; opacity: 0.55; mask-image: linear-gradient(90deg, transparent, #000 45%, #000 70%, transparent 98%); pointer-events: none; transition: opacity 0.2s, background-size 0.4s; }
+.dk-row:hover .dk-row-art { opacity: 0.9; background-size: 126%; }
+.dk-row > *:not(.dk-row-art) { position: relative; z-index: 1; }
+/* 비용 육각형: 영역 색. 영역이 둘이면 대각선으로 반씩(--c · --c2), 위에 빛 한 겹 */
+.dk-cost { width: 24px; height: 26px; display: grid; place-items: center; font-weight: 900; font-size: 12.5px; color: #fff; text-shadow: 0 1px 2px rgb(0 0 0 / 0.75);
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.32), transparent 45%, rgb(0 0 0 / 0.28)), linear-gradient(135deg, var(--c) 50%, var(--c2, var(--c)) 50%);
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); filter: drop-shadow(0 0 5px color-mix(in srgb, var(--c) 70%, transparent)); }
+.dk-row-name { min-width: 0; text-align: left; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 3px #000; }
+.dk-row-name small { margin-left: 5px; font-weight: 700; font-size: 10.5px; }
+.dk-qty { display: inline-flex; align-items: center; gap: 3px; padding: 2px; border-radius: 9px; background: rgb(6 12 17 / 0.72); backdrop-filter: blur(4px); border: 1px solid rgb(255 255 255 / 0.1); }
+.dk-qty button { width: 22px; height: 22px; border-radius: 6px; font-weight: 900; line-height: 1; color: var(--ink); transition: background 0.15s; }
+.dk-qty button:hover { background: rgb(95 212 224 / 0.25); }
+.dk-qty output { min-width: 16px; text-align: center; font-weight: 900; font-size: 13px; color: var(--gold); font-variant-numeric: tabular-nums; }
+.dk-slot { border-radius: 10px; border: 1px dashed rgb(138 160 173 / 0.35); padding: 9px 11px; font-size: 12.5px; color: var(--muted); background: rgb(255 255 255 / 0.015); }
+
+/* ── 상태 배지 · 검사 목록 ── */
+.dk-status { display: inline-flex; align-items: center; gap: 7px; border-radius: 999px; padding: 4px 12px; font-size: 12px; font-weight: 750; border: 1px solid currentColor; }
+.dk-status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 10px currentColor; animation: dk-blink 1.8s ease-in-out infinite; }
+.dk-status.is-ok { color: var(--good); background: rgb(99 213 150 / 0.1); box-shadow: 0 0 22px -8px var(--good); }
+.dk-status.is-warn { color: var(--warn); background: rgb(243 185 90 / 0.1); }
+.dk-status.is-bad { color: var(--bad); background: rgb(255 134 120 / 0.1); box-shadow: 0 0 22px -8px var(--bad); }
+.dk-check { display: flex; gap: 8px; align-items: baseline; font-size: 12.5px; padding: 3px 0; color: var(--muted); }
+.dk-check::before { content: "✓"; flex: none; width: 16px; height: 16px; border-radius: 50%; display: grid; place-items: center; font-size: 10px; font-weight: 900; color: #04261a; background: var(--good); box-shadow: 0 0 10px -2px var(--good); transform: translateY(2px); }
+.dk-check.is-no { color: var(--ink); } .dk-check.is-no::before { content: "!"; background: var(--warn); box-shadow: 0 0 10px -2px var(--warn); color: #2a1d02; }
+.dk-check.is-bad::before { content: "✕"; background: var(--bad); box-shadow: 0 0 10px -2px var(--bad); color: #2a0a06; }
+
+/* ── 통계 ── */
+.dk-curve { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; align-items: end; height: 118px; padding: 8px 6px 0; border-radius: 13px; background: linear-gradient(180deg, rgb(6 12 17 / 0.2), rgb(6 12 17 / 0.7)), repeating-linear-gradient(0deg, transparent 0 22px, rgb(255 255 255 / 0.04) 22px 23px); border: 1px solid var(--line); }
+.dk-curve div { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 3px; height: 100%; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.dk-curve i { width: 100%; min-height: 3px; border-radius: 6px 6px 2px 2px; background: linear-gradient(180deg, #b9f4fa, var(--accent) 35%, #1d6f7a); box-shadow: 0 0 16px -4px var(--accent); transform-origin: bottom; animation: dk-grow 0.6s cubic-bezier(0.2, 0.9, 0.2, 1) both; }
+.dk-curve b { color: var(--ink); font-weight: 800; }
+.dk-meter { height: 10px; border-radius: 999px; overflow: hidden; display: flex; background: rgb(255 255 255 / 0.07); box-shadow: inset 0 1px 2px #0008; }
+.dk-meter i { display: block; height: 100%; background: var(--c); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35); transition: width 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.dk-stat { border-radius: 13px; padding: 10px 12px; background: rgb(6 12 17 / 0.55); border: 1px solid var(--line); }
+.dk-stat strong { display: block; font-size: 19px; font-weight: 850; font-variant-numeric: tabular-nums; }
+.dk-stat span { font-size: 11px; color: var(--muted); letter-spacing: 0.06em; }
+
+/* ── 샘플 핸드 ── */
+.dk-hand { display: flex; justify-content: center; padding: 18px 8px 6px; min-height: 190px; }
+.dk-hand button { width: 23%; max-width: 104px; margin: 0 -2%; transform-origin: 50% 120%; transform: rotate(calc((var(--k) - 1.5) * 7deg)) translateY(var(--y, 0px)); transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1); animation: dk-deal 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--k) * 80ms); }
+.dk-hand button:hover { transform: rotate(0) translateY(-16px) scale(1.12); z-index: 2; }
+.dk-draws { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 250px; margin: 0 auto; opacity: 0.85; }
+
+/* ── 덱 목록의 타일 ── */
+.dk-decktile { transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s; }
+.dk-decktile:hover { transform: translateY(-4px); box-shadow: 0 26px 50px -24px rgb(95 212 224 / 0.55), 0 0 0 1px rgb(230 195 112 / 0.5), inset 0 1px 0 rgb(255 255 255 / 0.06); }
+
+.dk-scroll { scrollbar-width: thin; scrollbar-color: rgb(95 212 224 / 0.35) transparent; }
+.dk-export { width: 100%; height: 170px; resize: vertical; border-radius: 12px; border: 1px solid var(--line); background: rgb(6 12 17 / 0.75); padding: 10px; font-size: 12.5px; color: var(--ink); }
+
+@media (max-width: 640px) {
+  .dk-stage { padding: 12px 10px; border-radius: 18px; margin-inline: -8px; }
+  .dk-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 14px 9px; }
+  .dk-orbs { flex-wrap: wrap; }
+}
+
+@keyframes dk-breathe { from { opacity: 0.75; transform: scale(1); } to { opacity: 1; transform: scale(1.06); } }
+@keyframes dk-pulse { 0%, 100% { box-shadow: 0 0 0 2px #060c11, 0 0 0 3.5px var(--c), 0 0 16px 0 color-mix(in srgb, var(--c) 55%, transparent); } 50% { box-shadow: 0 0 0 2px #060c11, 0 0 0 3.5px var(--c), 0 0 28px 5px color-mix(in srgb, var(--c) 75%, transparent); } }
+@keyframes dk-shine { from { transform: translateX(-60%) rotate(8deg); } to { transform: translateX(60%) rotate(8deg); } }
+@keyframes dk-rise { from { opacity: 0; transform: translateY(14px) scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes dk-slide { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
+@keyframes dk-pop { from { transform: scale(0.3); } to { transform: scale(1); } }
+@keyframes dk-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes dk-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+@keyframes dk-drift { from { transform: scale(1.15) translate(-2%, -1%); } to { transform: scale(1.25) translate(2%, 2%); } }
+@keyframes dk-deal { from { opacity: 0; transform: translateY(60px) rotate(0) scale(0.7); } }
+@media (prefers-reduced-motion: reduce) { .dk-stage *, .dk-stage::before { animation: none !important; transition: none !important; } }
+
+/* ── 스탠다드 밴: 한눈에 보이게 — 가운데 빨간 가로띠 + 큰 "밴", 그림은 어둡게 ── */
+.dk-card.is-banned .dk-art img { filter: grayscale(0.7) brightness(0.7); }
+.dk-ban { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; pointer-events: none; background: rgb(70 0 0 / 0.42); container-type: inline-size; }
+.dk-ban::before { content: ""; position: absolute; left: -12%; right: -12%; top: 50%; height: 22%; transform: translateY(-50%) rotate(-8deg);
+  background: linear-gradient(90deg, #8e0f0f, #e02020 30%, #ff3b30 50%, #e02020 70%, #8e0f0f); border-block: 2px solid rgb(255 255 255 / 0.7); box-shadow: 0 0 18px rgb(255 40 40 / 0.75); }
+.dk-ban b { position: relative; transform: rotate(-8deg); font-size: clamp(18px, 28cqw, 44px); font-weight: 900; line-height: 1; letter-spacing: 0.12em; color: #fff; text-shadow: 0 2px 6px rgb(0 0 0 / 0.8); }
+.dk-row.is-banned { box-shadow: inset 0 0 0 1.5px #ff3b30, 0 0 14px -4px rgb(255 59 48 / 0.8); background-color: rgb(120 10 10 / 0.35); }
+.dk-ban-tag { margin-left: 6px; padding: 1px 6px; border-radius: 4px; background: #e02020; color: #fff !important; font-weight: 900 !important; letter-spacing: 0.08em; text-shadow: none; }
+
+/* 분류 탭 줄에서 룬과 사이드보드 토글 사이 구분선 */
+.dk-tabs-sep { width: 1px; margin: 6px 4px; background: var(--line); flex: none; }
+
+/* 주 덱의 챔피언 유닛 줄: 선발 챔피언으로 옮기는 버튼 */
+.dk-choose { margin-right: 4px; padding: 2px 8px; border-radius: 7px; font-size: 11px; font-weight: 800; color: #2a1d02; background: linear-gradient(180deg, #ffe7a6, var(--gold)); box-shadow: 0 4px 12px -6px rgb(230 195 112 / 0.9); white-space: nowrap; }
+.dk-row:has(.dk-choose) { grid-template-columns: auto 1fr auto auto; }
